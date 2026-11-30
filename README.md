@@ -1,4 +1,4 @@
-# E-bike Retail Chatbot — Sia Business Case
+# E-bike Retail Chatbot
 
 A Python AI assistant for a fictional online e-bike retailer operating in **Belgium, the Netherlands, Luxembourg, France and Germany**.
 

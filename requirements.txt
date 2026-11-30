@@ -1,0 +1,7 @@
+# Python 3.10+ (langchain-openrouter 0.3.x requires Python >=3.11)
+langchain>=1.0,<2.0
+langgraph>=1.0,<2.0
+langchain-openrouter==0.2.9
+pydantic>=2.7,<3.0
+python-dotenv>=1.0,<2.0
+streamlit>=1.40,<2.0
