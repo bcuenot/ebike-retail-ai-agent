@@ -1,4 +1,4 @@
-# E-bike Retail Chatbot
+# E-bike Retail AI Agent
 
 A Python AI assistant for a fictional online e-bike retailer operating in **Belgium, the Netherlands, Luxembourg, France and Germany**.
 
@@ -7,17 +7,28 @@ The chatbot supports two customer journeys:
 1. **Before purchase:** understand the customer's needs, budget and delivery location; search the catalogue; check availability; and recommend a suitable e-bike.
 2. **After purchase:** identify an order, discuss a reported issue, assess warranty eligibility, find an appropriate partner workshop, and flag safety issues, complaints or refund requests for human review.
 
-The solution uses an **open-weight language model through OpenRouter**, local retailer data, and business tools. The same chatbot can be accessed through a **Streamlit web interface** or the **Python function required by Sia's evaluation runner**. All retailer systems are simulated with the supplied local files; human escalation is flagged, but no external support ticket is created.
+The solution uses an **open-weight language model through OpenRouter**, local retailer data, and business tools. The chatbot can be accessed through a **Streamlit web interface** or a **Python interface** that also supports automated evaluation.
+
+All retailer systems are simulated using local data files. Human escalation is flagged, but no external support ticket is created.
+
+## Tech stack
+
+- **Python 3.10** — Core programming language
+- **LangChain & LangGraph** — Agent orchestration, tool calling and conversation management
+- **OpenRouter** — Language model integration
+- **Pydantic** — Structured responses and data validation
+- **Streamlit** — Interactive web interface
+- **JSON & CSV** — Local data storage
 
 ## Project structure
 
 ```text
-ebike-chatbot/
+ebike-retail-ai-agent/
 │
-├── bot.py                       # chat(session_id, user_message): Sia evaluation entry point
-├── web_interface.py             # Streamlit web chat and New conversation button
-├── requirements.txt             # Python packages, including Streamlit
-├── .env.example                 # Example OpenRouter configuration (no secret key)
+├── bot.py                       # Main chatbot entry point
+├── web_interface.py             # Streamlit web interface
+├── requirements.txt             # Python dependencies
+├── .env.example                 # Example OpenRouter configuration
 ├── README.md                    # Setup and usage instructions
 │
 ├── src/                         # Chatbot implementation
@@ -28,7 +39,7 @@ ebike-chatbot/
 │   ├── system_prompt.py         # Chatbot instructions and business rules
 │   └── tools.py                 # Six functions for retailer data and services
 │
-├── data/                        # Synthetic data supplied for the case
+├── data/                        # Synthetic retailer data
 │   ├── bikes.json               # Catalogue: 25 e-bike models
 │   ├── stock_snapshot_nightly.json  # Nightly stock export (may be outdated)
 │   ├── stock_live.json          # Simulated current stock by product/country
@@ -42,30 +53,37 @@ ebike-chatbot/
 ├── playbook/
 │   └── customer_care_playbook_v3.2.md  # Retailer's customer-care policies
 │
-└── eval/                        # Evaluation files supplied by Sia
-    ├── run_eval.py              # Official scenario runner
-    ├── scenarios_public.json    # 11 public evaluation scenarios
-    └── stub_bot.py              # Example of the required chatbot interface
+└── eval/                        # Automated evaluation framework
+    ├── run_eval.py              # Evaluation scenario runner
+    ├── scenarios_public.json    # 11 evaluation scenarios
+    └── stub_bot.py              # Example chatbot interface
 ```
 
-### Main components
+## Main components
 
 | Component | Role |
 | --- | --- |
-| `bot.py` | Exposes `chat(session_id: str, user_message: str) -> dict`, the interface used by the evaluation runner. |
-| `web_interface.py` | Runs a browser-based conversation using the **same** `chat()` function. A new conversation starts a fresh session. |
+| `bot.py` | Exposes `chat(session_id: str, user_message: str) -> dict`, the main chatbot interface. |
+| `web_interface.py` | Runs a browser-based conversation using the same `chat()` function. A new conversation starts a fresh session. |
 | `src/agent.py` | Configures the OpenRouter model, LangChain/LangGraph agent, tools, structured responses and in-memory conversation history. |
 | `src/tools.py` | Provides `inventory_search`, `product_detail`, `stock_live_check`, `order_lookup`, `workshop_search` and `repair_cost_lookup`. |
 | `src/system_prompt.py` | Defines scope, purchase guidance, warranty reasoning, safety checks and escalation rules. |
 | `src/schemas.py` | Defines the response fields, including the customer reply, recommendation, warranty decision, escalation flag and case facts. |
 | `data/` | Contains the product, stock, order and workshop records used by the tools. No external retailer database is required. |
-| `eval/` | Contains Sia's public tests; additional conversations can also be tested using the same `chat()` function. |
+| `eval/` | Contains 11 evaluation scenarios. Additional conversations can also be tested using the same `chat()` function. |
 
 ## Quick start — Windows (PowerShell)
 
-**Prerequisites:** Python **3.10** installed, an internet connection, and an **OpenRouter API key**.
+**Prerequisites:** Python **3.10**, an internet connection and an **OpenRouter API key**.
 
-Run these commands from the project root:
+Clone the repository:
+
+```powershell
+git clone https://github.com/bcuenot/ebike-retail-ai-agent.git
+cd ebike-retail-ai-agent
+```
+
+Create a virtual environment and install the dependencies:
 
 ```powershell
 py -3.10 -m venv .venv
@@ -80,29 +98,75 @@ OPENROUTER_API_KEY=your_openrouter_api_key
 OPENROUTER_MODEL=your_openrouter_model_id
 ```
 
-**Start the web interface:**
+### Start the web interface
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run web_interface.py
 ```
 
-Open **http://localhost:8501**. Use **New conversation** to start a fresh chat.
+Open **http://localhost:8501** in your browser.
 
-**Run the 11 public evaluation scenarios:**
+Use **New conversation** to start a fresh chat.
+
+### Run the evaluation scenarios
 
 ```powershell
 .\.venv\Scripts\python.exe -m eval.run_eval --bot bot.py:chat
 ```
 
-## macOS / Linux
+## Quick start — macOS / Linux
+
+Clone the repository:
+
+```bash
+git clone https://github.com/bcuenot/ebike-retail-ai-agent.git
+cd ebike-retail-ai-agent
+```
+
+Create a virtual environment and install the dependencies:
 
 ```bash
 python3.10 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your API key and model ID.
+```
+
+Edit `.env` with your OpenRouter API key and model ID.
+
+### Start the web interface
+
+```bash
 .venv/bin/python -m streamlit run web_interface.py
-# Or run the public evaluation:
+```
+
+### Run the evaluation scenarios
+
+```bash
 .venv/bin/python -m eval.run_eval --bot bot.py:chat
 ```
 
+## Evaluation
+
+The project includes 11 automated evaluation scenarios covering customer interactions before and after purchase.
+
+The evaluation framework helps assess the agent's ability to:
+
+- Understand customer needs and recommend suitable products.
+- Retrieve relevant product and stock information.
+- Apply warranty and customer-care policies.
+- Identify appropriate repair workshops.
+- Flag situations requiring human intervention.
+- Return structured responses consistent with business rules.
+
+## Limitations
+
+- Retailer systems are simulated using local data files.
+- Conversation history is stored in memory.
+- Human escalation is flagged but does not create an external support ticket.
+- An internet connection and a valid OpenRouter API key are required.
+
+## Author
+
+**Benoit Cuenot** — Software Engineer | Full Stack & AI
+
+[GitHub](https://github.com/bcuenot)
